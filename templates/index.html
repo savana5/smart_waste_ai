@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Waste AI | Klasifikasi Sampah Cerdas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-morphism { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .hero-pattern { background-color: #ffffff; background-image: radial-gradient(#10b981 0.5px, #ffffff 0.5px); background-size: 20px 20px; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .progress-bar-fill { transition: width 1s cubic-bezier(0.65, 0, 0.35, 1); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+
+    <nav class="fixed w-full z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center glass-morphism rounded-2xl px-6 py-3 shadow-sm">
+            <div class="flex items-center gap-2">
+                <div class="bg-emerald-600 p-2 rounded-lg text-white shadow-lg">
+                    <i class="fas fa-leaf text-xl"></i>
+                </div>
+                <span class="text-xl font-extrabold tracking-tight text-emerald-800">SmartWaste <span class="text-emerald-500">AI</span></span>
+            </div>
+            <button class="bg-emerald-600 text-white px-5 py-2 rounded-xl font-bold hover:bg-emerald-700 transition shadow-md">
+                Localhost v2.0
+            </button>
+        </div>
+    </nav>
+
+    <header class="relative pt-32 pb-20 px-6 hero-pattern">
+        <div class="max-w-5xl mx-auto text-center">
+            <span class="bg-emerald-100 text-emerald-700 px-4 py-2 rounded-full text-sm font-bold mb-6 inline-block uppercase tracking-wider">Project ML & Computer Vision</span>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-slate-900 mb-6 leading-tight">
+                Klasifikasi Sampah <span class="text-emerald-600 italic">Cerdas</span>
+            </h1>
+            <p class="text-lg text-slate-600 mb-10 max-w-2xl mx-auto">
+                Implementasi MobileNetV2 untuk membantu proses pemilahan sampah secara otomatis dan edukatif.
+            </p>
+        </div>
+    </header>
+
+    <section id="demo" class="py-12 px-6 bg-white">
+        <div class="max-w-4xl mx-auto">
+            
+            <div id="selection-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                <div id="drop-area" class="border-4 border-dashed border-slate-200 rounded-[2rem] p-10 text-center hover:border-emerald-400 hover:bg-emerald-50 transition cursor-pointer group">
+                    <input type="file" id="fileInput" class="hidden" accept="image/*">
+                    <i class="fas fa-cloud-upload-alt text-4xl text-emerald-500 mb-4 group-hover:scale-110 transition"></i>
+                    <h3 class="font-bold text-xl text-slate-800">Upload Gambar</h3>
+                    <p class="text-sm text-slate-500 mt-2">Seret foto atau klik untuk memilih file</p>
+                </div>
+
+                <div id="camera-btn" class="border-4 border-dashed border-slate-200 rounded-[2rem] p-10 text-center hover:border-emerald-400 hover:bg-emerald-50 transition cursor-pointer group">
+                    <i class="fas fa-camera text-4xl text-emerald-500 mb-4 group-hover:scale-110 transition"></i>
+                    <h3 class="font-bold text-xl text-slate-800">Gunakan Kamera</h3>
+                    <p class="text-sm text-slate-500 mt-2">Ambil foto objek secara langsung</p>
+                </div>
+            </div>
+
+            <div id="camera-container" class="hidden mb-12 text-center animate-fade-in">
+                <div class="relative max-w-sm mx-auto overflow-hidden rounded-[2rem] shadow-2xl bg-black border-8 border-white">
+                    <video id="video" class="w-full" autoplay playsinline></video>
+                    <div class="absolute inset-0 border-2 border-emerald-500 opacity-30 rounded-2xl pointer-events-none"></div>
+                </div>
+                <canvas id="canvas" class="hidden"></canvas>
+                <div class="mt-6 flex justify-center gap-4">
+                    <button id="capture-btn" class="bg-emerald-600 text-white px-8 py-3 rounded-2xl font-bold hover:bg-emerald-700 shadow-xl flex items-center gap-2">
+                        <i class="fas fa-circle text-red-500 animate-pulse"></i> Ambil Foto
+                    </button>
+                    <button id="close-camera" class="bg-slate-200 text-slate-700 px-8 py-3 rounded-2xl font-bold hover:bg-slate-300">Batal</button>
+                </div>
+            </div>
+
+            <div id="loading" class="hidden py-16 text-center animate-fade-in">
+                <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-emerald-600 mx-auto"></div>
+                <p class="mt-8 font-bold text-emerald-900 text-xl tracking-wide">AI sedang menganalisis objek...</p>
+            </div>
+
+            <div id="result" class="hidden bg-white rounded-[2.5rem] p-8 shadow-2xl border border-emerald-100 flex flex-col md:flex-row items-center gap-10 animate-fade-in">
+                <div class="relative w-full md:w-72 h-72 shrink-0">
+                    <img id="previewImg" src="" class="w-full h-full object-cover rounded-[2rem] shadow-lg border-4 border-white">
+                </div>
+                <div class="flex-grow w-full">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-emerald-100 text-emerald-700 text-xs font-black px-4 py-1.5 rounded-full uppercase" id="resCategory">Kategori</span>
+                        <span id="resConfText" class="text-emerald-600 font-bold text-sm">0% Match</span>
+                    </div>
+                    
+                    <h3 id="resClass" class="text-5xl font-black text-slate-800 mb-6 capitalize tracking-tight">Hasil</h3>
+                    
+                    <div class="w-full bg-slate-100 h-3 rounded-full mb-8 overflow-hidden">
+                        <div id="confidenceBar" class="progress-bar-fill h-full bg-emerald-500 w-0"></div>
+                    </div>
+
+                    <div class="bg-emerald-50 p-5 rounded-2xl border-l-8 border-emerald-500 mb-6">
+                        <p id="resEdu" class="text-emerald-900 text-sm leading-relaxed italic">Memuat informasi...</p>
+                    </div>
+
+                    <button onclick="resetUI()" class="text-emerald-600 font-bold hover:text-emerald-800 transition flex items-center gap-2">
+                        <i class="fas fa-redo"></i> Coba Deteksi Lainnya
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 px-6 bg-slate-50 border-t border-slate-200">
+        <div class="max-w-4xl mx-auto text-center">
+            <h3 class="text-2xl font-black text-slate-800 mb-10">Statistik Pemilahan Sesi Ini</h3>
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-4" id="stats-container">
+                </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-900 text-white py-12 px-6 text-center">
+        <p class="opacity-50 text-sm mb-4 italic tracking-widest">SMART WASTE AI PROJECT &copy; 2026</p>
+        <div class="flex justify-center gap-8 opacity-70 text-2xl">
+            <i class="fab fa-python hover:text-emerald-400 transition cursor-pointer"></i>
+            <i class="fas fa-brain hover:text-emerald-400 transition cursor-pointer"></i>
+            <i class="fab fa-js-square hover:text-emerald-400 transition cursor-pointer"></i>
+        </div>
+    </footer>
+
+    <script>
+        // Global State
+        let stats = { 'Cardboard': 0, 'Glass': 0, 'Metal': 0, 'Paper': 0, 'Plastic': 0, 'Trash': 0 };
+
+        // Elements
+        const dropArea = document.getElementById('drop-area');
+        const fileInput = document.getElementById('fileInput');
+        const cameraBtn = document.getElementById('camera-btn');
+        const cameraContainer = document.getElementById('camera-container');
+        const selectionGrid = document.getElementById('selection-grid');
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const captureBtn = document.getElementById('capture-btn');
+        const closeCamera = document.getElementById('close-camera');
+        const loading = document.getElementById('loading');
+        const resultDiv = document.getElementById('result');
+
+        // --- Camera Logic ---
+        cameraBtn.onclick = async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                video.srcObject = stream;
+                cameraContainer.classList.remove('hidden');
+                selectionGrid.classList.add('hidden');
+                resultDiv.classList.add('hidden');
+            } catch (err) {
+                alert("Kamera tidak ditemukan atau akses ditolak.");
+            }
+        };
+
+        captureBtn.onclick = () => {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            stopCamera();
+            const dataUrl = canvas.toDataURL('image/jpeg');
+            sendToAI('/predict_camera', { image: dataUrl }, true);
+        };
+
+        function stopCamera() {
+            if (video.srcObject) video.srcObject.getTracks().forEach(track => track.stop());
+        }
+
+        closeCamera.onclick = () => { stopCamera(); resetUI(); };
+
+        // --- File Upload Logic ---
+        dropArea.onclick = () => fileInput.click();
+        fileInput.onchange = (e) => { if (e.target.files[0]) handleUpload(e.target.files[0]); };
+
+        function handleUpload(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            sendToAI('/predict', formData, false);
+        }
+
+        // --- Core Fetch Function ---
+        function sendToAI(endpoint, body, isJson) {
+            selectionGrid.classList.add('hidden');
+            cameraContainer.classList.add('hidden');
+            loading.classList.remove('hidden');
+            resultDiv.classList.add('hidden');
+
+            const options = { method: 'POST', body: isJson ? JSON.stringify(body) : body };
+            if (isJson) options.headers = { 'Content-Type': 'application/json' };
+
+            fetch(endpoint, options)
+                .then(res => res.json())
+                .then(data => displayResult(data))
+                .catch(err => handleError(err));
+        }
+
+        // --- UI Updates ---
+        function displayResult(data) {
+            loading.classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            
+            document.getElementById('previewImg').src = data.image_path;
+            document.getElementById('resClass').innerText = data.category;
+            document.getElementById('resCategory').innerText = data.category === "Tidak Terdeteksi" ? "UNKNOWN" : data.class;
+            document.getElementById('resConfText').innerText = data.confidence + " Match";
+            document.getElementById('resEdu').innerText = data.education;
+
+            // Update Progress Bar
+            const confValue = data.confidence_value * 100;
+            document.getElementById('confidenceBar').style.width = confValue + "%";
+            
+            // Update Stats jika terdeteksi (Confidence > 0.5)
+            if(data.category !== "Tidak Terdeteksi") {
+                updateStats(data.class);
+            }
+        }
+
+        function updateStats(category) {
+            if (stats.hasOwnProperty(category)) {
+                stats[category]++;
+                renderStats();
+            }
+        }
+
+        function renderStats() {
+            const container = document.getElementById('stats-container');
+            container.innerHTML = '';
+            for (const [key, value] of Object.entries(stats)) {
+                container.innerHTML += `
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 transform hover:scale-105 transition">
+                        <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-1">${key}</p>
+                        <p class="text-3xl font-black text-emerald-600">${value}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function resetUI() {
+            stopCamera();
+            cameraContainer.classList.add('hidden');
+            loading.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+            selectionGrid.classList.remove('hidden');
+            fileInput.value = '';
+        }
+
+        function handleError(err) {
+            console.error(err);
+            alert("Error: Pastikan server Python (Flask) sudah berjalan!");
+            resetUI();
+        }
+
+        // Drag & Drop
+        ['dragenter', 'dragover'].forEach(n => dropArea.addEventListener(n, () => dropArea.classList.add('bg-emerald-50'), false));
+        ['dragleave', 'drop'].forEach(n => dropArea.addEventListener(n, () => dropArea.classList.remove('bg-emerald-50'), false));
+        dropArea.addEventListener('drop', e => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if (file) handleUpload(file);
+        }, false);
+        window.addEventListener("dragover", e => e.preventDefault(), false);
+        window.addEventListener("drop", e => e.preventDefault(), false);
+
+        // Init
+        renderStats();
+    </script>
+</body>
+</html>
